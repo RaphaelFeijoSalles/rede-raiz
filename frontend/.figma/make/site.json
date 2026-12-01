@@ -1,0 +1,11 @@
+{
+  "title": "Rede Raiz \u2014 Compartilhar faz bem",
+  "description": "Troque, empreste, doe e encontre recursos na sua comunidade.",
+  "language": "pt-BR",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/favicon.svg"
+  }
+}

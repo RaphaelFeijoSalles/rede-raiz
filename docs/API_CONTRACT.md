@@ -1,0 +1,19 @@
+# Contrato de integração v1
+API base `/api`. JSON, cookie de sessão HttpOnly `rr_session`. GET `/auth/me` retorna `{user: User|null, csrf_token:string}`; demais respostas user diretamente. Client guarda csrf_token em memória; mutations autenticadas enviam `X-CSRF-Token`. Register/login retornam `{user,csrf_token}`. Erros `{detail:string}`. Listas arrays diretos. IDs inteiros, preços em centavos inteiros.
+
+User: `{id,name,phone,location}` (phone somente auth/me, perfil próprio). Público `{id,name,location,rating:number|null,review_count:number}`.
+Product: `{id,owner_id,owner_name,title,description,category,mode,price_cents:number|null,image,location,distance_km:number,status,exchange_for,return_date:string|null,payment_methods:string}`. Category Sementes/Alimentos/Ferramentas/Outros. mode venda/troca/emprestimo/doacao. status disponivel/reservado/indisponivel/arquivado. Images allowlist `/products/{milho,feijao,arroz,enxada,mandioca,comunidade}.jpg`. Date ISO YYYY-MM-DD. distance demonstrativa de seed, não GPS real.
+
+GET /health -> {status:"ok"}
+POST /auth/register {name,phone,password,consent:true,location} -> {user,csrf_token}; login {phone,password}; logout POST -> {ok:true}; PATCH /auth/profile {name,location}; POST /auth/password {current_password,new_password}.
+GET /products?q=&category=&mode=&min_price=&max_price=&max_distance=&sort=relevance|low|high|near&mine=true -> Product[]; price params centavos, filtros preço só venda. GET /products/{id}; GET /products/{id}/similar -> Product[]. POST /products, PATCH /products/{id}: campos produto sem id/owner/distance. DELETE /products/{id} arquiva. GET /people -> public users[]. GET /people/{id} -> public user + reviews[].
+POST /delivery/quote {product_id,delivery:retirada|local|outra,cep} -> {product_cents,delivery_cents,total_cents,simulated:true}.
+GET /proposals -> Proposal[] somente participantes; POST /proposals {product_id,offer,delivery,cep,meeting_place,meeting_at,return_date}; GET /proposals/{id}; POST /proposals/{id}/action {action:accept|reject|cancel|confirm|request_return|confirm_return|close|reopen} -> Proposal.
+Proposal: `{id,product_id,product_title,product_image,mode,buyer_id,buyer_name,seller_id,seller_name,offer,status,delivery,cep,product_cents,delivery_cents,total_cents,meeting_place,meeting_at,return_date,buyer_confirmed,seller_confirmed,buyer_returned,seller_returned,closed_by:number[]}`. status enviada/aceita/recusada/cancelada/concluida/emprestado/devolucao_solicitada/devolvido. accept/reject seller, cancel qualquer participante em enviada/aceita antes da primeira confirmação, confirm partes em aceita com dupla confirmação. Em empréstimo dupla confirmação leva a emprestado; request_return por participante, confirm_return dupla leva devolvido. close/reopen fecha conversa somente para autor e impede seu envio; sem apagar histórico. `meeting_at` texto ISO datetime-local ou vazio.
+GET /proposals/{id}/messages -> `{id,author_id,author_name,text,created_at}`[]; POST {text} -> Message.
+POST /proposals/{id}/review {rating:1..5,comment} somente concluida/devolvido, uma por autor -> {id,...}. GET /proposals/{id}/reviews -> reviews[].
+POST /products/{id}/report {reason} -> {id,status:"recebida"}; não bloqueia automaticamente por denúncias. Bloqueio básico conteúdo no servidor, limite de tamanho. Sem upload externo.
+
+Seed opt-in `RR_DEMO=1 python -m app.seed` em backend; Dona Ana phone 43999990001 senha AnaDemo123!, Maria phone 43999990002 senha MariaDemo123!. Produto id1 sementes de milho modo troca da Ana, id2 feijão da Maria modo venda, id3 arroz venda Ana, id4 enxada emprestimo Ana, id5 mandioca doacao Ana, id6 milho venda Ana. Maria tem produto extra troca para demonstração.
+
+Regras complementares: preço de venda estritamente positivo; empréstimo exige devolução futura explícita tanto no anúncio quanto na proposta. Entrega local e outra região exigem CEP válido. Mensagens em UTC ISO com sufixo Z.

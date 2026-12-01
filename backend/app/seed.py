@@ -1,0 +1,152 @@
+"""Explicit demo fixture: RR_DEMO=1 python -m app.seed (after alembic upgrade head)."""
+
+import os
+from datetime import date, timedelta
+
+from sqlalchemy import select
+
+from .database import SessionLocal
+from .models import Product, User
+from .security import hasher
+
+
+def main():
+    if os.getenv("RR_DEMO") != "1" or os.getenv("RR_ENV") == "production":
+        raise SystemExit("Seed disponível somente com RR_DEMO=1 e fora de produção.")
+    with SessionLocal() as db:
+        if db.scalar(select(User.id).limit(1)):
+            raise SystemExit("Banco não está vazio; seed não altera dados existentes.")
+        ana = User(
+            name="Dona Ana",
+            phone="43999990001",
+            password_hash=hasher.hash("AnaDemo123!"),
+            location="Londrina, PR",
+        )
+        maria = User(
+            name="Maria",
+            phone="43999990002",
+            password_hash=hasher.hash("MariaDemo123!"),
+            location="Cambé, PR",
+        )
+        db.add_all([ana, maria])
+        db.flush()
+        samples = [
+            (
+                ana,
+                "Sementes de milho crioulo",
+                "Sementes selecionadas para plantio, colheita da família.",
+                "Sementes",
+                "troca",
+                None,
+                "milho",
+                3,
+                "Feijão ou sementes de hortaliças",
+                None,
+            ),
+            (
+                maria,
+                "Feijão da colheita",
+                "Feijão fresco, pacote de um quilo.",
+                "Alimentos",
+                "venda",
+                1200,
+                "feijao",
+                8,
+                "",
+                None,
+            ),
+            (
+                ana,
+                "Arroz do sítio",
+                "Arroz para o almoço da família, pacote de um quilo.",
+                "Alimentos",
+                "venda",
+                800,
+                "arroz",
+                3,
+                "",
+                None,
+            ),
+            (
+                ana,
+                "Enxada para emprestar",
+                "Ferramenta para pequenos cuidados na horta.",
+                "Ferramentas",
+                "emprestimo",
+                None,
+                "enxada",
+                3,
+                "",
+                (date.today() + timedelta(days=45)).isoformat(),
+            ),
+            (
+                ana,
+                "Mandioca para compartilhar",
+                "Mandioca fresca disponível para doação.",
+                "Alimentos",
+                "doacao",
+                None,
+                "mandioca",
+                3,
+                "",
+                None,
+            ),
+            (
+                ana,
+                "Milho verde",
+                "Espigas frescas da produção familiar.",
+                "Alimentos",
+                "venda",
+                600,
+                "milho",
+                3,
+                "",
+                None,
+            ),
+            (
+                maria,
+                "Sementes de feijão",
+                "Sementes crioulas para trocar com a comunidade.",
+                "Sementes",
+                "troca",
+                None,
+                "feijao",
+                8,
+                "Sementes de milho",
+                None,
+            ),
+        ]
+        for (
+            user,
+            title,
+            description,
+            category,
+            mode,
+            price,
+            image,
+            distance,
+            exchange_for,
+            return_date,
+        ) in samples:
+            db.add(
+                Product(
+                    owner_id=user.id,
+                    title=title,
+                    description=description,
+                    category=category,
+                    mode=mode,
+                    price_cents=price,
+                    image=f"/products/{image}.jpg",
+                    location=user.location,
+                    distance_km=distance,
+                    exchange_for=exchange_for,
+                    return_date=return_date,
+                    payment_methods="Pix ou dinheiro" if mode == "venda" else "",
+                )
+            )
+        db.commit()
+    print("Demonstração criada: 2 pessoas e 7 anúncios. Nunca use estas credenciais em produção.")
+
+
+if __name__ == "__main__":
+    main()

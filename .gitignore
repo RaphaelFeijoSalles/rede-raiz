@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.e2e/
