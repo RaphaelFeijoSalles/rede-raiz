@@ -1,5 +1,5 @@
 import { assetUrl } from "../api";
-import { useEffect, useLayoutEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -66,16 +66,23 @@ export function Catalog() {
   const { data, error, loading, retry } = useLoad<Product[]>(`/products?${query}`);
   const urlSearch = params.get("q") || "";
   useLayoutEffect(() => setSearch(urlSearch), [urlSearch]);
+  const latestParams = useRef(params);
+  useLayoutEffect(() => {
+    latestParams.current = params;
+  }, [params]);
   function update(key: string, value: string) {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true },
-    );
+    // A próxima ação deve partir da última alteração, mesmo antes de a
+    // transição de navegação confirmar seus parâmetros na tela.
+    const next = new URLSearchParams(latestParams.current);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    latestParams.current = next;
+    setParams(next, { replace: true });
+  }
+  function clearFilters() {
+    latestParams.current = new URLSearchParams();
+    setSearch("");
+    setParams(latestParams.current);
   }
   return (
     <main className="page catalog-page">
@@ -206,13 +213,7 @@ export function Catalog() {
             </select>
           </label>
           <p className="form-caption">Distâncias de demonstração, sem localização por GPS.</p>
-          <button
-            className="text-button"
-            onClick={() => {
-              setSearch("");
-              setParams({});
-            }}
-          >
+          <button className="text-button" onClick={clearFilters}>
             Limpar filtros
           </button>
           <div className="filter-note">
@@ -258,13 +259,7 @@ export function Catalog() {
               title="Não encontramos esse produto"
               text="Tente outro nome ou diminua os filtros."
             >
-              <button
-                className="secondary-button"
-                onClick={() => {
-                  setSearch("");
-                  setParams({});
-                }}
-              >
+              <button className="secondary-button" onClick={clearFilters}>
                 Limpar busca e filtros
               </button>
             </Empty>

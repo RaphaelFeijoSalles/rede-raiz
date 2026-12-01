@@ -49,6 +49,29 @@ test("busca sem acentos, categorias, preços, filtros e recuperação do vazio",
   await page.getByLabel("Ordenar produtos").selectOption("low");
   await expect(page).toHaveURL(/sort=low/);
 });
+test("limpar busca e mudar modalidade no mesmo instante preserva os filtros novos", async ({ page }) => {
+  await page.goto("/#/catalogo?q=feijao");
+  await expect(page.getByRole("heading", { name: "Feijão da colheita", exact: true })).toBeVisible();
+  await page.evaluate(() => {
+    const clear = [...document.querySelectorAll("button")].find(
+      (button) => button.textContent?.trim() === "Limpar filtros",
+    )!;
+    const mode = document.querySelector<HTMLSelectElement>(".filter-panel select")!;
+    // Um único turno reproduz uma segunda ação antes do commit da navegação anterior.
+    clear.click();
+    mode.value = "venda";
+    mode.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await page.getByLabel("Preço máximo em reais").fill("6");
+  await expect(page).toHaveURL(/catalogo\?mode=venda&max_price=600$/);
+  await expect(page.getByLabel("Buscar produto ou categoria")).toHaveValue("");
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Milho verde", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(page.getByLabel("Quero encontrar")).toHaveValue("venda");
+  await expect(page.getByLabel("Preço máximo em reais")).toHaveValue("6");
+});
 test("proposta real, conversa, aceite, duas confirmações e avaliação", async ({
   browser,
 }, info) => {

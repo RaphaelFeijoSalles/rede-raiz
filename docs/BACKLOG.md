@@ -82,3 +82,12 @@ Toda mudança deverá indicar o ID/história, atualizar o critério de aceite qu
 Causa: a migração para HashRouter deixou os acessos diretos dos testes no formato BrowserRouter. As telas esperadas não eram abertas e a execução consumia o timeout de cada cenário. O link de salto de conteúdo também substituía a rota no fragmento.
 
 Correção: testes navegam por /#/rota; o salto de conteúdo move foco/scroll sem alterar a URL. O cenário de teclado agora verifica foco no conteúdo e preservação de /#/catalogo. CI encerra após três falhas para evitar uma sequência de timeouts da mesma regressão. Validação: suíte completa de 22 cenários desktop/mobile, incluindo axe, executada com API real e banco isolado; lint, TypeScript e build. Evidência: docs/evidence/hash-routing-tests.txt.
+
+
+## Correção RR-01/RR-02 — filtros rápidos mobile (01/12/2026)
+
+Incidente: a execução push 46654445890 falhou no filtro de preço, enquanto a execução pull_request do mesmo commit passou. O trace mostra `/products?q=feijao`, limpeza para `/products?` e recuperação indevida do termo em `/products?q=feijao&mode=venda&max_price=600`. A consulta vazia era correta para esses parâmetros incorretos; não era lentidão da API.
+
+Causa: cada callback de `useSearchParams` partia do último render; uma segunda ação antes do commit da transição do HashRouter recuperava parâmetros antigos. Correção: referência aos últimos parâmetros alterada imediatamente em cada ação; sincronização com parâmetros confirmados preserva navegação/histórico. Os dois botões de limpeza usam a mesma função.
+
+Aceite: limpar busca e selecionar venda no mesmo turno não restaura `q`; preço máximo R$ 6 mantém apenas Milho verde, inclusive após recarregar. Novo E2E reproduziu deterministicamente a falha antes do ajuste. Cenário original preservado; sem aumento de timeout, retries ou esperas artificiais. Evidência e comandos: `docs/evidence/mobile-filter-race.txt`.
