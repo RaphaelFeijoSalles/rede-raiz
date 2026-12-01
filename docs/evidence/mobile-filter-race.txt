@@ -1,0 +1,20 @@
+Rede Raiz — RR-01/RR-02 — 01/12/2026
+Incidente remoto: https://github.com/RaphaelFeijoSalles/rede-raiz/actions/runs/46654445890/job/142666990829
+Commit investigado: 27f46331db49da0dd7ada42c3b26386344b93c4e
+Trace: GET /api/products?q=feijao -> GET /api/products? -> GET /api/products?q=feijao&mode=venda -> GET /api/products?q=feijao&mode=venda&max_price=600 (todos HTTP 200).
+Termo removido foi restaurado por atualização baseada no render anterior.
+
+Reprodução determinística antes da correção:
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=<headless-shell> pnpm test --project=mobile --grep 'mesmo instante'
+1 failed. Expected URL /catalogo?mode=venda&max_price=600$/; received /#/catalogo?q=feijao&mode=venda&max_price=600.
+Teste executa limpeza e change da modalidade no mesmo turno do navegador, sem timeout adicional.
+
+Após correção:
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=<headless-shell> pnpm test --project=mobile --grep 'mesmo instante|busca sem acentos' --repeat-each=10
+20 passed (45.6s). Inclui os dez ciclos do cenário original e dez do novo cenário determinístico; API real, SQLite descartável.
+pnpm typecheck && pnpm lint && pnpm build: aprovados.
+python -m pytest -q: 12 passed (3.94s), dois avisos de dependências.
+python -m ruff check . && python -m ruff format --check .: aprovados.
+
+Suíte completa: PLAYWRIGHT_CHROMIUM_EXECUTABLE=<headless-shell> pnpm test
+24 passed (58.5s), desktop/mobile, incluindo axe. Nenhum skip/retry.

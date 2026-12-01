@@ -1,0 +1,19 @@
+$ oxfmt --check src
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 11ms on 9 files using 9 threads.
+No config found, using defaults. Please add a config file or try `oxfmt --init` if needed.
+$ tsc --noEmit
+$ vite build
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 2193 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/robots.txt                   0.02 kB │ gzip:  0.04 kB
+dist/index.html                   0.92 kB │ gzip:  0.44 kB
+dist/assets/index-D0knMgP-.css   42.27 kB │ gzip:  9.68 kB
+dist/assets/index-D0qjVZPT.js   290.40 kB │ gzip: 90.72 kB
+
+✓ built in 267ms
