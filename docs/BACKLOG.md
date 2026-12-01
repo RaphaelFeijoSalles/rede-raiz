@@ -76,3 +76,9 @@ O mapa repete “Realizar devolução em data estipulada” sob Cancelar venda o
 ## Regra de manutenção
 
 Toda mudança deverá indicar o ID/história, atualizar o critério de aceite quando necessário, anexar teste/evidência e preservar os casos anteriores. Cartão só pode ser marcado como concluído quando o fluxo existir no código e a validação correspondente estiver registrada. Serviços simulados e pesquisa pendente continuam identificados assim. Reabrir item em caso de regressão; não apagar o histórico.
+
+## Correção RR-09 — regressão após Pages (01/12/2026)
+
+Causa: a migração para HashRouter deixou os acessos diretos dos testes no formato BrowserRouter. As telas esperadas não eram abertas e a execução consumia o timeout de cada cenário. O link de salto de conteúdo também substituía a rota no fragmento.
+
+Correção: testes navegam por /#/rota; o salto de conteúdo move foco/scroll sem alterar a URL. O cenário de teclado agora verifica foco no conteúdo e preservação de /#/catalogo. CI encerra após três falhas para evitar uma sequência de timeouts da mesma regressão. Validação: suíte completa de 22 cenários desktop/mobile, incluindo axe, executada com API real e banco isolado; lint, TypeScript e build. Evidência: docs/evidence/hash-routing-tests.txt.

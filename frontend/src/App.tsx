@@ -29,7 +29,16 @@ function Shell() {
   ] as const;
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          const target = document.getElementById("main-content");
+          target?.focus();
+          target?.scrollIntoView();
+        }}
+      >
         Pular para o conteúdo
       </a>
       <header className="site-header">
@@ -71,7 +80,7 @@ function Shell() {
       </header>
       <Connection />
       {error && <ErrorBox error={error} />}
-      <div id="main-content">
+      <div id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Welcome />} />
           <Route path="/entrar" element={<AuthPage />} />

@@ -1,0 +1,46 @@
+$ playwright test
+[WebServer] INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+[WebServer] INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+[WebServer] INFO  [alembic.runtime.migration] Running upgrade  -> c2a31a3784ca, initial persistent community schema
+[WebServer] INFO:     Started server process [186]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+[WebServer] (node:237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] $ vite --port 8444
+[WebServer] (node:252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 22 tests using 1 worker
+
+(node:304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › tests/journeys.spec.ts:12:1 › cadastro, validação, persistência da sessão e logout (2.1s)
+  ✓   2 [desktop] › tests/journeys.spec.ts:30:1 › busca sem acentos, categorias, preços, filtros e recuperação do vazio (1.7s)
+  ✓   3 [desktop] › tests/journeys.spec.ts:52:1 › proposta real, conversa, aceite, duas confirmações e avaliação (5.2s)
+  ✓   4 [desktop] › tests/journeys.spec.ts:131:1 › compra, cálculo de entrega no servidor e retirada sem pagamento (1.5s)
+  ✓   5 [desktop] › tests/journeys.spec.ts:145:1 › carregamento, erro de conexão, nova tentativa e página 404 (1.1s)
+  ✓   6 [desktop] › tests/journeys.spec.ts:166:1 › responsividade, teclado, detalhes, similares e histórico (1.8s)
+  ✓   7 [desktop] › tests/journeys.spec.ts:203:1 › resposta de sessão antiga não desfaz login (1.0s)
+  ✓   8 [desktop] › tests/journeys.spec.ts:216:1 › perfil salva com feedback, edição não contamina novo anúncio (1.2s)
+  ✓   9 [desktop] › tests/journeys.spec.ts:230:1 › empréstimo tem entrega e devolução confirmadas por duas pessoas (4.5s)
+  ✓  10 [desktop] › tests/journeys.spec.ts:266:1 › editar preço e arquivar com confirmação preservam o histórico (2.0s)
+  ✓  11 [desktop] › tests/journeys.spec.ts:294:1 › acessibilidade automatizada nas páginas públicas principais (3.0s)
+(node:1039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 [mobile] › tests/journeys.spec.ts:12:1 › cadastro, validação, persistência da sessão e logout (2.1s)
+  ✓  13 [mobile] › tests/journeys.spec.ts:30:1 › busca sem acentos, categorias, preços, filtros e recuperação do vazio (1.7s)
+  ✓  14 [mobile] › tests/journeys.spec.ts:52:1 › proposta real, conversa, aceite, duas confirmações e avaliação (4.9s)
+  ✓  15 [mobile] › tests/journeys.spec.ts:131:1 › compra, cálculo de entrega no servidor e retirada sem pagamento (1.5s)
+  ✓  16 [mobile] › tests/journeys.spec.ts:145:1 › carregamento, erro de conexão, nova tentativa e página 404 (1.6s)
+  ✓  17 [mobile] › tests/journeys.spec.ts:166:1 › responsividade, teclado, detalhes, similares e histórico (1.9s)
+  ✓  18 [mobile] › tests/journeys.spec.ts:203:1 › resposta de sessão antiga não desfaz login (1.2s)
+  ✓  19 [mobile] › tests/journeys.spec.ts:216:1 › perfil salva com feedback, edição não contamina novo anúncio (1.5s)
+  ✓  20 [mobile] › tests/journeys.spec.ts:230:1 › empréstimo tem entrega e devolução confirmadas por duas pessoas (4.2s)
+  ✓  21 [mobile] › tests/journeys.spec.ts:266:1 › editar preço e arquivar com confirmação preservam o histórico (2.1s)
+  ✓  22 [mobile] › tests/journeys.spec.ts:294:1 › acessibilidade automatizada nas páginas públicas principais (2.9s)
+
+  22 passed (56.5s)

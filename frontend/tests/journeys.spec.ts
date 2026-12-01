@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 async function login(page: Page, who: "Maria" | "Ana") {
-  await page.goto("/entrar");
+  await page.goto("/#/entrar");
   await page.getByLabel("Celular com DDD").fill(who === "Maria" ? "43999990002" : "43999990001");
   await page
     .getByLabel("Senha", { exact: true })
@@ -10,7 +10,7 @@ async function login(page: Page, who: "Maria" | "Ana") {
   await expect(page).toHaveURL(/catalogo/);
 }
 test("cadastro, validação, persistência da sessão e logout", async ({ page }, info) => {
-  await page.goto("/cadastro");
+  await page.goto("/#/cadastro");
   await page.getByRole("button", { name: "Cadastrar e entrar" }).click();
   await expect(page).toHaveURL(/cadastro/);
   await page.getByLabel("Seu nome").fill("Pessoa de teste");
@@ -21,14 +21,14 @@ test("cadastro, validação, persistência da sessão e logout", async ({ page }
   await expect(page).toHaveURL(/catalogo/);
   await page.reload();
   await expect(page.getByText("Olá, Pessoa.", { exact: false })).toBeVisible();
-  await page.goto("/perfil");
+  await page.goto("/#/perfil");
   await page.getByRole("button", { name: "Sair da minha conta" }).click();
   await expect(page.getByRole("status")).toContainText("sessão foi encerrada");
-  await page.goto("/anunciar");
+  await page.goto("/#/anunciar");
   await expect(page).toHaveURL(/entrar/);
 });
 test("busca sem acentos, categorias, preços, filtros e recuperação do vazio", async ({ page }) => {
-  await page.goto("/catalogo");
+  await page.goto("/#/catalogo");
   const search = page.getByLabel("Buscar produto ou categoria");
   await search.fill("feijao");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
@@ -65,7 +65,7 @@ test("proposta real, conversa, aceite, duas confirmações e avaliação", async
   await ana.goto("http://127.0.0.1:8444/");
   await maria.goto("http://127.0.0.1:8444/");
   await login(ana, "Ana");
-  await ana.goto("/anunciar");
+  await ana.goto("/#/anunciar");
   const title = `Milho para troca ${info.project.name}`;
   await ana.getByLabel("Nome do produto").fill(title);
   await ana
@@ -130,7 +130,7 @@ test("proposta real, conversa, aceite, duas confirmações e avaliação", async
 });
 test("compra, cálculo de entrega no servidor e retirada sem pagamento", async ({ page }) => {
   await login(page, "Maria");
-  await page.goto("/produtos/3");
+  await page.goto("/#/produtos/3");
   await page.getByRole("link", { name: "Solicitar compra", exact: true }).click();
   await page.getByRole("radio", { name: /Entrega comunitária local/ }).check();
   await expect(page.getByRole("button", { name: "Enviar proposta" })).toBeDisabled();
@@ -149,14 +149,14 @@ test("carregamento, erro de conexão, nova tentativa e página 404", async ({ pa
     await block;
     await route.abort();
   });
-  await page.goto("/catalogo");
+  await page.goto("/#/catalogo");
   await expect(page.getByRole("status").filter({ hasText: "Carregando" })).toBeVisible();
   release();
   await expect(page.getByRole("alert")).toContainText("Não foi possível conectar");
   await page.unroute("**/api/products?*");
   await page.getByRole("button", { name: "Tentar novamente" }).click();
   await expect(page.locator(".product-card").first()).toBeVisible();
-  await page.goto("/caminho-inexistente");
+  await page.goto("/#/caminho-inexistente");
   await expect(
     page.getByRole("heading", { name: "Vamos voltar para a comunidade?" }),
   ).toBeVisible();
@@ -164,7 +164,7 @@ test("carregamento, erro de conexão, nova tentativa e página 404", async ({ pa
   await expect(page).toHaveURL(/catalogo/);
 });
 test("responsividade, teclado, detalhes, similares e histórico", async ({ page }, info) => {
-  await page.goto("/catalogo");
+  await page.goto("/#/catalogo");
   await expect(page.locator(".product-card").first()).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -172,6 +172,8 @@ test("responsividade, teclado, detalhes, similares e histórico", async ({ page 
   await page.getByRole("link", { name: "Pular para o conteúdo" }).focus();
   await expect(page.getByRole("link", { name: "Pular para o conteúdo" })).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/catalogo/);
+  await expect(page.locator("#main-content")).toBeFocused();
   await page.getByRole("heading", { level: 1 }).first().click();
   await page.screenshot({
     path: `../docs/screenshots/catalogo-${info.project.name}.png`,
@@ -186,7 +188,7 @@ test("responsividade, teclado, detalhes, similares e histórico", async ({ page 
   await page.getByRole("button", { name: "Voltar", exact: true }).click();
   await expect(page).toHaveURL(/catalogo/);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#/");
   await expect(page.getByRole("heading", { name: /O que você tem/ })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -213,10 +215,10 @@ test("resposta de sessão antiga não desfaz login", async ({ page }) => {
 });
 test("perfil salva com feedback, edição não contamina novo anúncio", async ({ page }, info) => {
   await login(page, "Ana");
-  await page.goto("/perfil");
+  await page.goto("/#/perfil");
   await page.getByRole("button", { name: "Salvar dados", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Dados atualizados");
-  await page.goto("/anuncios/1/editar");
+  await page.goto("/#/anuncios/1/editar");
   await expect(page.getByLabel("Nome do produto")).toHaveValue("Sementes de milho crioulo");
   const nav = page.getByRole("navigation", {
     name: info.project.name === "desktop" ? "Menu principal" : "Navegação mobile",
@@ -234,7 +236,7 @@ test("empréstimo tem entrega e devolução confirmadas por duas pessoas", async
   const ana = await ac.newPage(),
     maria = await mc.newPage();
   await login(maria, "Maria");
-  await maria.goto("/produtos/4");
+  await maria.goto("/#/produtos/4");
   await maria.getByRole("link", { name: "Pedir emprestado" }).click();
   await maria.getByRole("button", { name: "Enviar proposta" }).click();
   await expect(
@@ -263,7 +265,7 @@ test("empréstimo tem entrega e devolução confirmadas por duas pessoas", async
 
 test("editar preço e arquivar com confirmação preservam o histórico", async ({ page }, info) => {
   await login(page, "Ana");
-  await page.goto("/anunciar");
+  await page.goto("/#/anunciar");
   await page.getByLabel("Nome do produto").fill(`Arroz manutenção ${info.project.name}`);
   await page
     .getByLabel("Descrição", { exact: true })
@@ -291,7 +293,7 @@ test("editar preço e arquivar com confirmação preservam o histórico", async 
 
 test("acessibilidade automatizada nas páginas públicas principais", async ({ page }) => {
   for (const path of ["/", "/catalogo", "/entrar", "/cadastro"]) {
-    await page.goto(path);
+    await page.goto(`/#${path}`);
     await expect(page.locator("main")).toBeVisible();
     if (path === "/catalogo") await expect(page.locator(".product-card").first()).toBeVisible();
     const result = await new AxeBuilder({ page })
