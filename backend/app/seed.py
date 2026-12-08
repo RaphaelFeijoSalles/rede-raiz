@@ -1,6 +1,7 @@
 """Explicit demo fixture: RR_DEMO=1 python -m app.seed (after alembic upgrade head)."""
 
 import os
+import secrets
 from datetime import date, timedelta
 
 from sqlalchemy import select
@@ -11,21 +12,25 @@ from .security import hasher
 
 
 def main():
-    if os.getenv("RR_DEMO") != "1" or os.getenv("RR_ENV") == "production":
+    hosted = os.getenv("RR_DEMO_CATALOG") == "1"
+    if not hosted and (os.getenv("RR_DEMO") != "1" or os.getenv("RR_ENV") == "production"):
         raise SystemExit("Seed disponível somente com RR_DEMO=1 e fora de produção.")
     with SessionLocal() as db:
         if db.scalar(select(User.id).limit(1)):
+            if hosted:
+                print("Banco já contém usuários; catálogo de demonstração não alterado.")
+                return
             raise SystemExit("Banco não está vazio; seed não altera dados existentes.")
         ana = User(
-            name="Dona Ana",
+            name="Dona Ana (demo)" if hosted else "Dona Ana",
             phone="43999990001",
-            password_hash=hasher.hash("AnaDemo123!"),
+            password_hash=hasher.hash(secrets.token_urlsafe(32) if hosted else "AnaDemo123!"),
             location="Londrina, PR",
         )
         maria = User(
-            name="Maria",
+            name="Maria (demo)" if hosted else "Maria",
             phone="43999990002",
-            password_hash=hasher.hash("MariaDemo123!"),
+            password_hash=hasher.hash(secrets.token_urlsafe(32) if hosted else "MariaDemo123!"),
             location="Cambé, PR",
         )
         db.add_all([ana, maria])
@@ -132,7 +137,9 @@ def main():
                 Product(
                     owner_id=user.id,
                     title=title,
-                    description=description,
+                    description=("Exemplo fictício para demonstração. " + description)
+                    if hosted
+                    else description,
                     category=category,
                     mode=mode,
                     price_cents=price,

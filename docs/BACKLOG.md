@@ -91,3 +91,7 @@ Incidente: a execução push 46654445890 falhou no filtro de preço, enquanto a 
 Causa: cada callback de `useSearchParams` partia do último render; uma segunda ação antes do commit da transição do HashRouter recuperava parâmetros antigos. Correção: referência aos últimos parâmetros alterada imediatamente em cada ação; sincronização com parâmetros confirmados preserva navegação/histórico. Os dois botões de limpeza usam a mesma função.
 
 Aceite: limpar busca e selecionar venda no mesmo turno não restaura `q`; preço máximo R$ 6 mantém apenas Milho verde, inclusive após recarregar. Novo E2E reproduziu deterministicamente a falha antes do ajuste. Cenário original preservado; sem aumento de timeout, retries ou esperas artificiais. Evidência e comandos: `docs/evidence/mobile-filter-race.txt`.
+
+## RR-01/RR-04/RR-05 — demonstração hospedada
+
+O catálogo público pode receber sete exemplos fictícios mediante RR_DEMO_CATALOG=1 e comando explícito de seed. As contas fictícias usam senhas aleatórias não divulgadas; dados existentes não são sobrescritos. RR_FRONTEND_DIR permite servir o build React no mesmo host da API, mantendo a sessão HttpOnly, SameSite=Lax e CSRF. Consulte docs/RENDER_DEMO.md para configuração e limitações.
