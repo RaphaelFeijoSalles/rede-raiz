@@ -25,12 +25,12 @@ ruff format --check .
 
 ## Configuração e segurança
 
-- `DATABASE_URL`: padrão `sqlite:///./rede_raiz.db`. Migrações são explícitas via Alembic. SQLite é a plataforma testada; `BEGIN IMMEDIATE` serializa transições concorrentes antes da leitura do estado.
+- `DATABASE_URL`: padrão `sqlite:///./rede_raiz.db`. Migrações são explícitas via Alembic. SQLite usa `BEGIN IMMEDIATE`; PostgreSQL usa psycopg e advisory lock transacional para serializar transições concorrentes. Consulte docs/PRODUCTION_SETUP.md.
 - `RR_ALLOWED_ORIGINS`: lista de origens separadas por vírgula. Padrões explícitos localhost/127.0.0.1 nas portas 5173 e 8443, incluindo HTTPS em 8443; wildcard é recusado. Configure a origem final quando aplicável.
 - `RR_ENV=production` ativa cookie Secure. `RR_COOKIE_SECURE=1` também pode ativar Secure em ambiente HTTPS de teste. Cookie HttpOnly, SameSite=Lax, sete dias de validade; somente SHA-256 do token de sessão é persistido.
 - `/api/auth/me` retorna `{user, csrf_token}`. Login e cadastro também retornam o token. Enviar `X-CSRF-Token` em alterações autenticadas. Origem e `Sec-Fetch-Site` são verificados em todas as alterações, incluindo login e cadastro. O proxy deve preservar o host e o protocolo corretos.
 - Senhas Argon2id; login inexistente verifica hash fictício para reduzir diferenças de tempo. Trocar senha revoga as outras sessões. Telefones aparecem apenas na autenticação e no perfil próprio.
-- Limite de corpo 32 KiB, inclusive transmissão sem Content-Length; campos limitados e imagens de galeria com allowlist. Bloqueio básico de palavras de conteúdo proibido; denúncias são registradas sem bloqueio automático.
+- Limite de corpo 32 KiB, inclusive transmissão sem Content-Length, exceto criação/edição de produtos (2,9 MB). Fotos próprias passam por validação de formato, tamanho, recodificação e autorização; galeria com allowlist. Bloqueio básico de palavras de conteúdo proibido; denúncias são registradas sem bloqueio automático.
 - Login/cadastro limitados por IP (30/15 min) e telefone (8/15 min), em memória no processo. Para múltiplos workers, implantar um limitador compartilhado ou proteção equivalente no proxy. Não configurar confiança irrestrita em cabeçalhos de proxy.
 - Local de encontro e mensagens são privados aos participantes. Fechar conversa afeta apenas o autor e preserva todo o histórico; reabrir permite novos envios.
 
@@ -44,4 +44,4 @@ Busca ignora maiúsculas e acentos. Filtros de preço selecionam somente anúnci
 
 ## Limites conhecidos
 
-Aplicação acadêmica local: moderação de texto é básica, não existe painel administrativo de análise de denúncias, geocodificação, logística, pagamento, recuperação de senha, verificação por SMS ou entrega de notificações. SQLite exige armazenamento persistente e backups sob responsabilidade de quem executar. Nunca habilite os dados e as senhas de demonstração em um serviço público.
+Aplicação acadêmica local: moderação de texto é básica, não existe painel administrativo de análise de denúncias, geocodificação, logística, pagamento, recuperação de senha, verificação por SMS ou entrega de notificações. SQLite exige armazenamento persistente e backups sob responsabilidade de quem executar. Não habilite o seed local com senhas conhecidas em serviço público. O seed hospedado explícito usa contas fictícias com senhas aleatórias não divulgadas.

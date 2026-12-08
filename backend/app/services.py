@@ -28,6 +28,9 @@ def write_lock(db):
     # SQLite BEGIN IMMEDIATE serializes competing state transitions before their reads.
     if db.bind.dialect.name == "sqlite":
         db.execute(text("BEGIN IMMEDIATE"))
+    elif db.bind.dialect.name == "postgresql":
+        # Transaction-scoped shared lock preserves the same atomic state transitions.
+        db.execute(text("SELECT pg_advisory_xact_lock(72419061)"))
 
 
 def get_product(db, product_id):

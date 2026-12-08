@@ -2,7 +2,7 @@
 
 ## Caminho de uma operação
 
-O navegador React acessa `/api` na mesma origem. Em desenvolvimento, Vite encaminha a requisição para FastAPI. FastAPI valida o JSON com Pydantic, verifica sessão e autorização, aplica regras e persiste com SQLAlchemy. Alembic cria o esquema explicitamente. SQLite é a plataforma validada nesta entrega.
+O navegador React acessa `/api` na mesma origem. Em desenvolvimento, Vite encaminha a requisição para FastAPI. FastAPI valida o JSON com Pydantic, verifica sessão e autorização, aplica regras e persiste com SQLAlchemy. Alembic cria o esquema explicitamente. SQLite continua disponível para desenvolvimento; PostgreSQL tem driver e validação dedicada em CI.
 
 Em hospedagem futura, um proxy HTTPS deve servir `frontend/dist`, retornar `index.html` para rotas da SPA e encaminhar `/api` ao backend preservando host/origem. Vite dev/preview não é servidor de produção. Não houve deploy.
 
@@ -35,7 +35,7 @@ Telefone nunca integra os serializers públicos. O local do encontro, CEP e mens
 
 ## Sessões e limites
 
-Cookie opaco `rr_session`: HttpOnly, SameSite=Lax, validade de sete dias, Secure quando produção/HTTPS configurado. Somente digest SHA-256 do token aleatório vai ao banco. Login substitui a sessão anterior no mesmo navegador; logout revoga-a no banco. Atualizar senha revoga outras sessões. Senhas são Argon2id com parâmetros da biblioteca. Token CSRF é exigido em toda escrita autenticada. Origem e Sec-Fetch-Site protegem também cadastro/login. Corpo máximo 32 KiB e imagens da galeria local eliminam uploads arbitrários neste MVP.
+Cookie opaco `rr_session`: HttpOnly, SameSite=Lax, validade de sete dias, Secure quando produção/HTTPS configurado. Somente digest SHA-256 do token aleatório vai ao banco. Login substitui a sessão anterior no mesmo navegador; logout revoga-a no banco. Atualizar senha revoga outras sessões. Senhas são Argon2id com parâmetros da biblioteca. Token CSRF é exigido em toda escrita autenticada. Origem e Sec-Fetch-Site protegem também cadastro/login. Corpo máximo 32 KiB nas rotas gerais; criação e edição de anúncios aceitam até 2,9 MB para fotos. Apenas JPEG, PNG e WebP, recodificados como JPEG sem metadados e persistidos no banco.
 
 O limitador é em memória e vale para um processo local; antes de escalar, compartilhá-lo entre workers. Não há recuperação de senha/SMS. Política e operação com usuários reais precisam ser definidas.
 
@@ -55,8 +55,8 @@ O limitador é em memória e vale para um processo local; antes de escalar, comp
 
 Ações incompatíveis retornam 409/403. Confirmação repetida da mesma parte não conta como segunda pessoa. SQLite `BEGIN IMMEDIATE` serializa as transições antes da leitura; os testes exercitam aceites e confirmações concorrentes. Anúncios com acordo ativo não podem ser editados/arquivados. Uma confirmação de entrega bloqueia cancelamento unilateral.
 
-PostgreSQL é uma migração possível pela camada SQLAlchemy; **não validada**. Antes disso, implementar locks transacionais equivalentes (`SELECT FOR UPDATE`/restrições) e testes no banco alvo. Não supor que a garantia de concorrência SQLite já se aplica a outro SGBD.
+PostgreSQL usa psycopg e um advisory lock transacional comum às operações de escrita críticas, conservando a serialização antes das leituras. Um job de CI executa migrações e os contratos de concorrência em Postgres 16. A conexão hospedada deve ser configurada e verificada conforme docs/PRODUCTION_SETUP.md.
 
 ## Escolhas e limites
 
-Preservamos paleta, imagens e componentes visuais aproveitáveis, mas substituímos componentes definidos dentro de App e telas em memória por módulos/rotas reais. O protótipo não tinha backend ou armazenamento para preservar. Galeria controlada evita upload inseguro; comunicação é persistida com atualização manual, sem alegar tempo real. Manifesto é preparação inicial para PWA, sem cache de respostas privadas ou fila offline. Sem pagamentos, IA externa, infraestrutura paga ou microserviços.
+Preservamos paleta, imagens e componentes visuais aproveitáveis, mas substituímos componentes definidos dentro de App e telas em memória por módulos/rotas reais. O protótipo não tinha backend ou armazenamento para preservar. Galeria controlada e fotos próprias verificadas; comunicação é persistida com atualização manual, sem alegar tempo real. Manifesto é preparação inicial para PWA, sem cache de respostas privadas ou fila offline. Sem pagamentos, IA externa, infraestrutura paga ou microserviços.

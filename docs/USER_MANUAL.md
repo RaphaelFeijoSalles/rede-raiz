@@ -12,7 +12,7 @@ Em Criar conta, informe nome, telefone fictício, senha e comunidade. Leia o avi
 
 ## Anunciar
 
-Toque em Anunciar. Informe título, descrição, categoria e modalidade. Venda pede preço e meios de pagamento combinados. Troca pede o que quer receber. Empréstimo pede data futura de devolução. Escolha uma foto de exemplo da galeria e região aproximada. Publicar anúncio salva no banco.
+Toque em Anunciar. Informe título, descrição, categoria e modalidade. Venda pede preço e meios de pagamento combinados. Troca pede o que quer receber. Empréstimo pede data futura de devolução. Envie uma foto própria (JPG, PNG ou WebP), confira a prévia ou escolha uma foto da galeria. Informe sua cidade ou região aproximada; evite dados pessoais na foto. Publicar anúncio salva no banco.
 
 Em Meu perfil → Meus anúncios, abra Editar anúncio. Você pode mudar informações e disponibilidade ou arquivar para retirar do catálogo sem perder o histórico. Um acordo ativo bloqueia essas alterações até ser resolvido.
 

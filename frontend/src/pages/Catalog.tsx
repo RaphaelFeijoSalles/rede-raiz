@@ -201,6 +201,14 @@ export function Catalog() {
             </div>
           </fieldset>
           <label>
+            Cidade ou comunidade
+            <input
+              placeholder="Ex.: Londrina"
+              value={params.get("region") || ""}
+              onChange={(e) => update("region", e.target.value)}
+            />
+          </label>
+          <label>
             Proximidade aproximada
             <select
               value={params.get("max_distance") || ""}
@@ -238,6 +246,7 @@ export function Catalog() {
                 onChange={(e) => update("sort", e.target.value)}
               >
                 <option value="relevance">Mais relevantes</option>
+                <option value="newest">Mais recentes</option>
                 <option value="low">Menor preço</option>
                 <option value="high">Maior preço</option>
                 <option value="near">Mais próximos</option>
@@ -462,6 +471,8 @@ export function ProductForm() {
     n = useNavigate(),
     [mode, setMode] = useState<Mode>("troca"),
     [image, setImage] = useState("/products/milho.jpg"),
+    [photo, setPhoto] = useState(""),
+    [photoBusy, setPhotoBusy] = useState(false),
     [data, setData] = useState<Product | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -477,6 +488,36 @@ export function ProductForm() {
         .catch((e) => setError(e.message))
         .finally(() => setLoading(false));
   }, [id]);
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    setError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12_000_000) {
+      setError("Escolha uma foto JPG, PNG ou WebP de até 12 MB.");
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      try {
+        const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Não foi possível abrir a foto.");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        setPhoto(canvas.toDataURL("image/jpeg", 0.8));
+      } finally {
+        bitmap.close();
+      }
+    } catch {
+      setError("Não foi possível abrir a foto. Escolha outra imagem.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -489,6 +530,7 @@ export function ProductForm() {
       mode,
       price_cents: mode === "venda" ? Math.round(Number(f.get("price")) * 100) : null,
       image,
+      ...(photo ? { photo_data: photo.split(",")[1] } : {}),
       location: f.get("location"),
       status: f.get("status") || "disponivel",
       exchange_for: f.get("exchange_for") || "",
@@ -607,17 +649,42 @@ export function ProductForm() {
             </label>
           )}
           <fieldset className="image-picker">
-            <legend>Escolha uma foto de exemplo</legend>
-            <p>Biblioteca local do protótipo. Não envie dados pessoais.</p>
+            <legend>Foto do produto</legend>
+            <p>
+              Use uma foto própria ou escolha uma ilustração. Evite rostos, documentos e endereços.
+            </p>
+            <label>
+              Enviar foto
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy || photoBusy}
+                onChange={(event) => {
+                  void choosePhoto(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+            {photoBusy && <p role="status">Preparando foto…</p>}
+            {(photo || image.startsWith("/api/photos/")) && (
+              <img
+                src={photo || assetUrl(image)}
+                alt="Prévia da foto do anúncio"
+                style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }}
+              />
+            )}
             <div>
               {images.map((x) => (
-                <label key={x} className={image === `/products/${x}.jpg` ? "chosen" : ""}>
+                <label key={x} className={!photo && image === `/products/${x}.jpg` ? "chosen" : ""}>
                   <input
                     type="radio"
                     name="image"
                     value={x}
-                    checked={image === `/products/${x}.jpg`}
-                    onChange={() => setImage(`/products/${x}.jpg`)}
+                    checked={!photo && image === `/products/${x}.jpg`}
+                    onChange={() => {
+                      setPhoto("");
+                      setImage(`/products/${x}.jpg`);
+                    }}
                   />
                   <img src={assetUrl(`/products/${x}.jpg`)} alt={`Foto de ${x}`} />
                 </label>
@@ -647,7 +714,7 @@ export function ProductForm() {
             </label>
           )}
           {error && <ErrorBox error={error} />}
-          <button className="primary-button" disabled={busy}>
+          <button className="primary-button" disabled={busy || photoBusy}>
             {busy ? "Salvando…" : id ? "Salvar alterações" : "Publicar anúncio"}
           </button>
           <Link className="secondary-button" to={id ? `/produtos/${id}` : "/meus-anuncios"}>

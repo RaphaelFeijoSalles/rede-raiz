@@ -6,7 +6,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 _test_directory = tempfile.TemporaryDirectory()
-os.environ["DATABASE_URL"] = "sqlite:///" + _test_directory.name + "/test.db"
+# A separate CI job exercises the same contracts on disposable PostgreSQL.
+_test_postgres = os.getenv("RR_TEST_POSTGRES_URL")
+if _test_postgres:
+    from sqlalchemy.engine import make_url
+
+    _url = make_url(_test_postgres)
+    assert _url.host in ("localhost", "127.0.0.1") and _url.database == "rede_raiz_test"
+os.environ["DATABASE_URL"] = _test_postgres or "sqlite:///" + _test_directory.name + "/test.db"
 from app.database import Base, engine  # noqa: E402 - configure isolated database before importing app
 from app.main import app  # noqa: E402
 
@@ -458,3 +465,51 @@ def test_hosted_demo_seed_is_idempotent_and_has_no_known_password(monkeypatch):
         client.post("/api/auth/login", json={"phone": "43999990001", "password": "AnaDemo123!"}).status_code
         == 401
     )
+
+
+def test_real_photo_upload_and_ownership():
+    import base64
+    import io
+
+    from PIL import Image
+
+    seller = account("Anunciante", "43999991101")
+    buyer = account("Vizinho", "43999991102")
+    image = io.BytesIO()
+    Image.new("RGB", (64, 64), "green").save(image, "PNG")
+    payload = dict(
+        title="Milho da horta",
+        description="Colhido nesta semana",
+        category="Alimentos",
+        mode="venda",
+        price_cents=600,
+        location="Londrina",
+        photo_data=base64.b64encode(image.getvalue()).decode(),
+    )
+    result = seller.post("/api/products", json=payload)
+    assert result.status_code == 201, result.text
+    product = result.json()
+    assert "photo_data" not in product
+    assert seller.get("/api/products?region=londrina&sort=newest").json()[0]["id"] == product["id"]
+    assert seller.get("/api/products?region=curitiba").json() == []
+    image_url = product["image"]
+    response = TestClient(app).get(image_url)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    assert Image.open(io.BytesIO(response.content)).format == "JPEG"
+    assert (
+        buyer.post(
+            "/api/products",
+            json={k: v for k, v in payload.items() if k != "photo_data"} | {"image": image_url},
+        ).status_code
+        == 403
+    )
+    assert seller.patch(f"/api/products/{product['id']}", json={"photo_data": "invalid!"}).status_code == 422
+    assert (
+        seller.patch(f"/api/products/{product['id']}", json={"title": "Milho novo"}).json()["image"]
+        == image_url
+    )
+    offer = buyer.post("/api/proposals", json={"product_id": product["id"]})
+    assert offer.status_code == 201
+    assert offer.json()["product_image"] == image_url
+    assert buyer.post("/api/proposals", json={"product_id": product["id"]}).status_code == 409

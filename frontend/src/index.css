@@ -1976,13 +1976,24 @@
 .image-picker label.chosen {
   border-color: var(--green);
 }
-.image-picker input {
+.image-picker input[type="radio"] {
   position: absolute;
   top: 10px;
   left: 10px;
   min-height: 20px;
   width: 20px;
   accent-color: var(--green);
+}
+.image-picker input[type="file"] {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+.image-picker > img {
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
 }
 .image-picker img {
   height: 90px;
