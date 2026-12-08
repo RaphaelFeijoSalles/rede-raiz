@@ -454,6 +454,7 @@ def test_hosted_demo_seed_is_idempotent_and_has_no_known_password(monkeypatch):
     products = client.get("/api/products").json()
     assert len(products) == 7
     assert all("Exemplo fictício" in p["description"] for p in products)
-    assert client.post(
-        "/api/auth/login", json={"phone": "43999990001", "password": "AnaDemo123!"}
-    ).status_code == 401
+    assert (
+        client.post("/api/auth/login", json={"phone": "43999990001", "password": "AnaDemo123!"}).status_code
+        == 401
+    )

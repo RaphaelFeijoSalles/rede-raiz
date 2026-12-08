@@ -137,7 +137,9 @@ def main():
                 Product(
                     owner_id=user.id,
                     title=title,
-                    description=("Exemplo fictício para demonstração. " + description) if hosted else description,
+                    description=("Exemplo fictício para demonstração. " + description)
+                    if hosted
+                    else description,
                     category=category,
                     mode=mode,
                     price_cents=price,
