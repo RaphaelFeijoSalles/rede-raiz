@@ -441,3 +441,19 @@ def test_malformed_non_ascii_csrf_returns_forbidden():
     response = client.post("/api/auth/logout", headers={b"X-CSRF-Token": b"\xe9"})
     assert response.status_code == 403
     assert response.json()["detail"] == "Token de segurança inválido. Atualize a página."
+
+
+def test_hosted_demo_seed_is_idempotent_and_has_no_known_password(monkeypatch):
+    from app.seed import main
+
+    monkeypatch.setenv("RR_ENV", "production")
+    monkeypatch.setenv("RR_DEMO_CATALOG", "1")
+    main()
+    main()
+    client = TestClient(app)
+    products = client.get("/api/products").json()
+    assert len(products) == 7
+    assert all("Exemplo fictício" in p["description"] for p in products)
+    assert client.post(
+        "/api/auth/login", json={"phone": "43999990001", "password": "AnaDemo123!"}
+    ).status_code == 401

@@ -1,10 +1,12 @@
 import logging
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -82,3 +84,9 @@ async def database_error(request, exc):
 @app.exception_handler(HTTPException)
 async def http_error(request, exc):
     return JSONResponse({"detail": str(exc.detail)}, status_code=exc.status_code, headers=exc.headers)
+
+
+# Optional same-origin frontend for hosted demos; API routes retain precedence.
+frontend_dist = os.getenv("RR_FRONTEND_DIR")
+if frontend_dist:
+    app.mount("/", StaticFiles(directory=Path(frontend_dist), html=True), name="frontend")
