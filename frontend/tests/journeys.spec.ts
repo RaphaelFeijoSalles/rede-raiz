@@ -333,3 +333,29 @@ test("acessibilidade automatizada nas páginas públicas principais", async ({ p
     ).toEqual([]);
   }
 });
+
+test("publicar foto própria, visualizar e editar anúncio", async ({ page }, info) => {
+  await page.goto("/#/cadastro");
+  await page.getByLabel("Seu nome").fill("Pessoa da horta");
+  await page.getByLabel("Celular com DDD").fill(info.project.name === "desktop" ? "43999991901" : "43999991902");
+  await page.getByLabel("Crie uma senha").fill("PessoaDemo123!");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Cadastrar e entrar" }).click();
+  await expect(page).toHaveURL(/catalogo/);
+  await page.goto("/#/anunciar");
+  await page.getByLabel("Nome do produto").fill("Foto da horta " + info.project.name);
+  await page.getByLabel("Descrição", { exact: true }).fill("Produto da horta comunitária.");
+  await page.getByLabel("O que gostaria de receber?").fill("Sementes");
+  await page.getByLabel("Enviar foto").setInputFiles("public/products/milho.jpg");
+  await expect(page.getByRole("img", { name: "Prévia da foto do anúncio" })).toBeVisible();
+  await page.getByRole("button", { name: "Publicar anúncio" }).click();
+  await expect(page).toHaveURL(/produtos\/\d+$/);
+  const image = page.locator(".detail-photo img");
+  await expect(image).toHaveAttribute("src", /\/api\/photos\/[0-9a-f]{32}/);
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("link", { name: "Editar meu anúncio" }).click();
+  await expect(page.getByRole("img", { name: "Prévia da foto do anúncio" })).toBeVisible();
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page).toHaveURL(/produtos\/\d+$/);
+  await expect(page.locator(".detail-photo img")).toHaveAttribute("src", /\/api\/photos\/[0-9a-f]{32}/);
+});

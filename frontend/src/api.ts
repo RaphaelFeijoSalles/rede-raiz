@@ -98,7 +98,13 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   } catch {
     throw new ApiError("Não foi possível conectar. Confira sua conexão e tente novamente.", 0);
   }
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => null);
+  if (data === null) {
+    throw new ApiError(
+      "O serviço está iniciando ou indisponível. Tente novamente em instantes.",
+      response.ok ? 503 : response.status,
+    );
+  }
   if (!response.ok) {
     const detail =
       typeof data.detail === "string"
@@ -140,4 +146,7 @@ export const states: Record<string, string> = {
   devolvido: "Devolução confirmada",
 };
 
-export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+export const assetUrl = (path: string) =>
+  path.startsWith("/api/photos/")
+    ? `${(import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "")}${path.slice(4)}`
+    : `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;

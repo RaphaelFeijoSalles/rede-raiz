@@ -95,3 +95,12 @@ Aceite: limpar busca e selecionar venda no mesmo turno não restaura `q`; preço
 ## RR-01/RR-04/RR-05 — demonstração hospedada
 
 O catálogo público pode receber sete exemplos fictícios mediante RR_DEMO_CATALOG=1 e comando explícito de seed. As contas fictícias usam senhas aleatórias não divulgadas; dados existentes não são sobrescritos. RR_FRONTEND_DIR permite servir o build React no mesmo host da API, mantendo a sessão HttpOnly, SameSite=Lax e CSRF. Consulte docs/RENDER_DEMO.md para configuração e limitações.
+
+## RR-01/RR-02/RR-04/RR-05/RR-07 — evolução para uso real
+
+- Busca por cidade/comunidade sem acentos e ordenação recente mantêm os filtros anteriores; aceite: região correspondente retorna anúncios e região inexistente retorna vazio.
+- Foto própria: formulário permite seleção/preview e imagem aparece no detalhe após gravar; API valida conteúdo, tamanho, propriedade e recodifica sem metadados; mantém galeria e foto do histórico. Testes API + E2E foto.
+- PostgreSQL: driver, migração de fotos, health com consulta e serialização das operações via lock transacional; CI dedicado Postgres 16 executa migrações e o mesmo conjunto de contratos, inclusive concorrência. SQLite preservado.
+- Propostas: impedir duas abertas simultaneamente para mesmo comprador/anúncio, sem alterar negociações existentes. API testa 409.
+- Recuperação: resposta HTML do servidor indisponível é tratada como erro em vez de objeto de dados. Fluxos existentes de tentativa novamente preservados.
+- Configuração documentada em docs/PRODUCTION_SETUP.md. A persistência hospedada depende de conexão PostgreSQL configurada; não é migração automática de registros SQLite. Evidência local: API 14 testes, lint, typecheck, build e migração SQLite aprovados; CI registra PostgreSQL e E2E.

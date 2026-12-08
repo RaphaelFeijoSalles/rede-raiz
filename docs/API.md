@@ -43,7 +43,7 @@ curl -c cookies.txt -H 'Content-Type: application/json' \
 | POST /proposals/{id}/review | `{rating:1..5,comment}` após concluir/devolver |
 | POST /products/{id}/report | `{reason}` → registro para análise |
 
-Modalidade: `venda`, `troca`, `emprestimo`, `doacao`. Categoria: `Sementes`, `Alimentos`, `Ferramentas`, `Outros`. Imagem: uma das seis rotas da galeria em `/products/*.jpg`. Disponibilidade: `disponivel`, `reservado` (só servidor), `indisponivel`, `arquivado`.
+Modalidade: `venda`, `troca`, `emprestimo`, `doacao`. Categoria: `Sementes`, `Alimentos`, `Ferramentas`, `Outros`. Imagem: uma das seis rotas da galeria em `/products/*.jpg` ou referência própria `/api/photos/{id}`. Envie `photo_data` opcional (base64 de JPG/PNG/WebP até 2 MB); servidor normaliza para JPEG sem metadados, devolve a referência e não inclui os bytes no catálogo. GET /api/photos/{id} serve a imagem. GET /api/products aceita `region` (sem acentos) e `sort=newest`. Disponibilidade: `disponivel`, `reservado` (só servidor), `indisponivel`, `arquivado`.
 
 Preço de venda: inteiro estritamente positivo `price_cents`; outras modalidades usam null. Filtros monetários também usam centavos e selecionam venda. `sort`: relevance/low/high/near. Preço mínimo maior que máximo retorna 422. Busca é parcial e ignora acentos/maiúsculas em título, descrição, categoria e região. Distâncias são demonstrativas, sem GPS.
 

@@ -21,6 +21,7 @@ ALLOWED_ORIGINS = [
 if "*" in ALLOWED_ORIGINS:
     raise RuntimeError("RR_ALLOWED_ORIGINS deve listar origens explícitas")
 MAX_BODY = 32768
+MAX_PRODUCT_BODY = 2900000
 
 
 class RequestSafety(BaseHTTPMiddleware):
@@ -36,13 +37,20 @@ class RequestSafety(BaseHTTPMiddleware):
                 return JSONResponse({"detail": "Origem não autorizada"}, status_code=403)
             if request.headers.get("sec-fetch-site") == "cross-site":
                 return JSONResponse({"detail": "Origem não autorizada"}, status_code=403)
+            path = request.url.path
+            limit = (
+                MAX_PRODUCT_BODY
+                if (request.method == "POST" and path == "/api/products")
+                or (request.method == "PATCH" and path.startswith("/api/products/"))
+                else MAX_BODY
+            )
             content_length = request.headers.get("content-length", "0")
-            if not content_length.isdigit() or int(content_length) > MAX_BODY:
+            if not content_length.isdigit() or int(content_length) > limit:
                 return JSONResponse({"detail": "Corpo da solicitação muito grande"}, status_code=413)
             # Count chunks, including requests without Content-Length.
             body = bytearray()
             async for chunk in request.stream():
-                if len(body) + len(chunk) > MAX_BODY:
+                if len(body) + len(chunk) > limit:
                     return JSONResponse({"detail": "Corpo da solicitação muito grande"}, status_code=413)
                 body.extend(chunk)
             request._body = bytes(body)

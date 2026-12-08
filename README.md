@@ -11,7 +11,7 @@ Esta versão transforma o protótipo exportado do Figma em aplicação com banco
 - Cadastro com consentimento, login, sessão HttpOnly, logout, perfil e troca de senha.
 - Catálogo persistido, busca sem acentos, categorias, modalidades, preços em reais, ordenação, faixa de preço e proximidade demonstrativa.
 - Detalhes e produtos semelhantes com destinos reais; pessoas da comunidade e avaliações.
-- Publicar, editar, mudar disponibilidade e arquivar anúncios próprios. Galeria local de imagens; sem upload arbitrário.
+- Publicar, editar, mudar disponibilidade e arquivar anúncios próprios. Fotos próprias validadas e galeria local.
 - Venda, troca, empréstimo e doação; propostas, aceite/recusa/cancelamento, duas confirmações da entrega e devolução de empréstimos.
 - Conversa privada persistida com atualização manual, fechamento/reabertura e avaliação após conclusão.
 - Retirada grátis, entrega local R$ 5 e outra região R$ 12, calculadas no servidor e identificadas como simulação.
@@ -94,4 +94,4 @@ CI em `.github/workflows/ci.yml` executa API, Ruff, TypeScript, formatação, bu
 | docs | Arquitetura, API, backlog, IHC e continuidade |
 | scripts | Inicialização, testes e preparação E2E |
 
-[Arquitetura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Backlog completo](docs/BACKLOG.md) · [Manual de uso](docs/USER_MANUAL.md) · [Guia dos desenvolvedores](docs/DEVELOPER_GUIDE.md) · [IHC](docs/IHC.md) · [Próximos passos](docs/NEXT_STEPS.md) · [Imagens/licenças](docs/ASSETS.md).
+[Hospedagem e PostgreSQL](docs/PRODUCTION_SETUP.md) · [Arquitetura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Backlog completo](docs/BACKLOG.md) · [Manual de uso](docs/USER_MANUAL.md) · [Guia dos desenvolvedores](docs/DEVELOPER_GUIDE.md) · [IHC](docs/IHC.md) · [Próximos passos](docs/NEXT_STEPS.md) · [Imagens/licenças](docs/ASSETS.md).

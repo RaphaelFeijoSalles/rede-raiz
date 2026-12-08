@@ -66,6 +66,7 @@ class ProductInput(Input):
     mode: Mode
     price_cents: int | None = Field(default=None, ge=1, le=100000000, strict=True)
     image: str = "/products/comunidade.jpg"
+    photo_data: str | None = Field(default=None, max_length=2800000, exclude=True)
     location: str = Field(min_length=2, max_length=160)
     status: Status = "disponivel"
     exchange_for: str = Field(default="", max_length=500)
@@ -75,6 +76,8 @@ class ProductInput(Input):
     @field_validator("image")
     @classmethod
     def image_valid(cls, v):
+        if re.fullmatch(r"/api/photos/[0-9a-f]{32}", v):
+            return v
         if v not in {
             f"/products/{name}.jpg"
             for name in ("milho", "feijao", "arroz", "enxada", "mandioca", "comunidade")
@@ -100,6 +103,7 @@ class ProductPatch(Input):
     mode: Mode | None = None
     price_cents: int | None = Field(default=None, ge=1, le=100000000, strict=True)
     image: str | None = None
+    photo_data: str | None = Field(default=None, max_length=2800000)
     location: str | None = Field(default=None, min_length=2, max_length=160)
     status: Status | None = None
     exchange_for: str | None = Field(default=None, max_length=500)
