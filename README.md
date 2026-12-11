@@ -22,7 +22,11 @@ Esta versão transforma o protótipo exportado do Figma em aplicação com banco
 
 Requisitos: Python **3.12+**, Node **24 LTS**, pnpm **11.25.0**, Git. Nenhuma chave ou serviço pago.
 
-Extraia o pacote entregue e abra a pasta `rede-raiz`. A publicação no GitHub ainda depende da inicialização autorizada do repositório; por enquanto, o pacote contém o código e o histórico portátil.
+Clone este repositório e abra a pasta `rede-raiz` (ou use uma cópia local existente):
+
+```bash
+git clone https://github.com/RaphaelFeijoSalles/rede-raiz.git
+```
 
 ```bash
 cd rede-raiz
