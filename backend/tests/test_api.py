@@ -538,7 +538,9 @@ def test_extended_hosted_demo_is_idempotent(monkeypatch):
             "emprestado",
             "recusada",
         }
-        assert db.scalar(select(func.count()).select_from(Product).where(Product.status == "disponivel")) == 16
+        assert (
+            db.scalar(select(func.count()).select_from(Product).where(Product.status == "disponivel")) == 16
+        )
 
     client = TestClient(app, base_url="https://testserver")
     response = client.post("/api/auth/login", json={"phone": "43999990001", "password": "OnlyForFixture123!"})
