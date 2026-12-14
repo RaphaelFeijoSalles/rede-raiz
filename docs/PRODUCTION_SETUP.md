@@ -2,6 +2,38 @@
 
 A aplicação completa permanece disponível no mesmo domínio Render, com cookies HttpOnly, Secure (RR_ENV=production), SameSite=Lax e CSRF. GitHub Pages pode exibir a interface pública, mas não é a origem recomendada para login.
 
+## Demonstração acadêmica com SQLite no Render
+
+Use o mesmo serviço existente e seu frontend no mesmo domínio, sem criar outro banco.
+Em Environment, configure:
+
+- `DATABASE_URL=sqlite:////tmp/rede_raiz_demo.db`
+- `RR_ENV=production` (mantém cookies seguros)
+- `RR_DEMO_CATALOG=1`
+- `RR_DEMO_SCENARIO=1`
+- Opcional: `RR_DEMO_ANA_PASSWORD` e `RR_DEMO_MARIA_PASSWORD` (senhas privadas diferentes, 12–128 caracteres; não commitá-las nem compartilhá-las publicamente).
+
+Mantenha as demais variáveis de origem e build. Start Command:
+
+```bash
+cd backend && alembic upgrade head && python -m app.seed && RR_FRONTEND_DIR=../frontend/dist uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Em banco vazio, o seed cria 6 pessoas fictícias, 19 anúncios (16 disponíveis),
+5 propostas em diferentes estados, 9 mensagens e 2 avaliações. Não sobrescreve
+dados nem duplica registros ao reiniciar. Os logins opcionais são os telefones
+de exemplo 43999990001 e 43999990002, respectivamente; sem senha configurada,
+as contas fictícias recebem senhas aleatórias. Qualquer pessoa pode cadastrar
+sua própria conta para testar o fluxo.
+
+**Limitação:** no plano gratuito, o sistema de arquivos é efêmero. O SQLite
+pode ser perdido após suspensão, reinício ou deploy; o catálogo será recriado
+automaticamente, mas alterações feitas pelos usuários não são garantidas.
+Não use esse ambiente para dados reais. Para persistência entre reinícios,
+use um disco persistente (se já contratado) e caminho absoluto no ponto
+de montagem, ou PostgreSQL externo. Nenhum serviço pago é necessário para a
+demonstração descartável.
+
 ## PostgreSQL (Render ou Supabase)
 
 1. Crie um banco PostgreSQL exclusivo para Rede Raiz. Não reutilize a base de outro projeto. Para Supabase, use a conexão direta se houver IPv6 disponível ou o pooler em modo **session**, porta 5432. Utilize SSL conforme configuração do provedor.
