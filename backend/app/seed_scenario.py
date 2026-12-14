@@ -55,9 +55,7 @@ def populate_scenario(db, ana, maria):
             location=user.location,
             distance_km=3 + owner * 2,
             exchange_for=exchange,
-            return_date=(date.today() + timedelta(days=30)).isoformat()
-            if mode == "emprestimo"
-            else None,
+            return_date=(date.today() + timedelta(days=30)).isoformat() if mode == "emprestimo" else None,
             payment_methods="Pix ou dinheiro" if mode == "venda" else "",
         )
         db.add(product)
