@@ -513,3 +513,36 @@ def test_real_photo_upload_and_ownership():
     assert offer.status_code == 201
     assert offer.json()["product_image"] == image_url
     assert buyer.post("/api/proposals", json={"product_id": product["id"]}).status_code == 409
+
+
+def test_extended_hosted_demo_is_idempotent(monkeypatch):
+    from sqlalchemy import func, select
+
+    from app.database import SessionLocal
+    from app.models import Message, Product, Proposal, Review, User
+    from app.seed import main
+
+    monkeypatch.setenv("RR_ENV", "production")
+    monkeypatch.setenv("RR_DEMO_CATALOG", "1")
+    monkeypatch.setenv("RR_DEMO_SCENARIO", "1")
+    monkeypatch.setenv("RR_DEMO_ANA_PASSWORD", "OnlyForFixture123!")
+    main()
+    main()
+    with SessionLocal() as db:
+        for model, count in [(User, 6), (Product, 19), (Proposal, 5), (Message, 9), (Review, 2)]:
+            assert db.scalar(select(func.count()).select_from(model)) == count
+        assert set(db.scalars(select(Proposal.status))) == {
+            "enviada",
+            "aceita",
+            "concluida",
+            "emprestado",
+            "recusada",
+        }
+        assert (
+            db.scalar(select(func.count()).select_from(Product).where(Product.status == "disponivel")) == 16
+        )
+
+    client = TestClient(app, base_url="https://testserver")
+    response = client.post("/api/auth/login", json={"phone": "43999990001", "password": "OnlyForFixture123!"})
+    assert response.status_code == 200
+    assert len(client.get("/api/proposals").json()) == 3
