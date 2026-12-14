@@ -29,13 +29,17 @@ def main():
         ana = User(
             name="Dona Ana (demo)" if hosted else "Dona Ana",
             phone="43999990001",
-            password_hash=hasher.hash((ana_password or secrets.token_urlsafe(32)) if hosted else "AnaDemo123!"),
+            password_hash=hasher.hash(
+                (ana_password or secrets.token_urlsafe(32)) if hosted else "AnaDemo123!"
+            ),
             location="Londrina, PR",
         )
         maria = User(
             name="Maria (demo)" if hosted else "Maria",
             phone="43999990002",
-            password_hash=hasher.hash((maria_password or secrets.token_urlsafe(32)) if hosted else "MariaDemo123!"),
+            password_hash=hasher.hash(
+                (maria_password or secrets.token_urlsafe(32)) if hosted else "MariaDemo123!"
+            ),
             location="Cambé, PR",
         )
         db.add_all([ana, maria])
