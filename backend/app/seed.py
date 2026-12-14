@@ -15,6 +15,11 @@ def main():
     hosted = os.getenv("RR_DEMO_CATALOG") == "1"
     if not hosted and (os.getenv("RR_DEMO") != "1" or os.getenv("RR_ENV") == "production"):
         raise SystemExit("Seed disponível somente com RR_DEMO=1 e fora de produção.")
+    scenario = hosted and os.getenv("RR_DEMO_SCENARIO") == "1"
+    ana_password = os.getenv("RR_DEMO_ANA_PASSWORD") if scenario else None
+    maria_password = os.getenv("RR_DEMO_MARIA_PASSWORD") if scenario else None
+    if any(value and not 12 <= len(value) <= 128 for value in (ana_password, maria_password)):
+        raise SystemExit("Senhas de demonstração devem ter entre 12 e 128 caracteres.")
     with SessionLocal() as db:
         if db.scalar(select(User.id).limit(1)):
             if hosted:
@@ -24,13 +29,13 @@ def main():
         ana = User(
             name="Dona Ana (demo)" if hosted else "Dona Ana",
             phone="43999990001",
-            password_hash=hasher.hash(secrets.token_urlsafe(32) if hosted else "AnaDemo123!"),
+            password_hash=hasher.hash((ana_password or secrets.token_urlsafe(32)) if hosted else "AnaDemo123!"),
             location="Londrina, PR",
         )
         maria = User(
             name="Maria (demo)" if hosted else "Maria",
             phone="43999990002",
-            password_hash=hasher.hash(secrets.token_urlsafe(32) if hosted else "MariaDemo123!"),
+            password_hash=hasher.hash((maria_password or secrets.token_urlsafe(32)) if hosted else "MariaDemo123!"),
             location="Cambé, PR",
         )
         db.add_all([ana, maria])
@@ -151,8 +156,12 @@ def main():
                     payment_methods="Pix ou dinheiro" if mode == "venda" else "",
                 )
             )
+        if scenario:
+            from .seed_scenario import populate_scenario
+
+            populate_scenario(db, ana, maria)
         db.commit()
-    print("Demonstração criada: 2 pessoas e 7 anúncios. Nunca use estas credenciais em produção.")
+    print("Cenário fictício criado." if scenario else "Demonstração criada: 2 pessoas e 7 anúncios.")
 
 
 if __name__ == "__main__":
